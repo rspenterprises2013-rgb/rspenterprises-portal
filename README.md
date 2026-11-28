@@ -1,79 +1,62 @@
-# RSP Enterprises website (React + Vite)
+# RSP Enterprises – website
 
-Single-page website for **rspenterprises.net**, built with React and Vite and hosted on Cloudflare Pages.
+Website for RSP Enterprises (excavation, shoring, rock breaking, demolition and building & land development, Bangalore – Hosur, since 2000).
 
-## Project layout
+Built with **React 19** and **Vite** as **one scrolling page**: an opening logo reveal, a full-screen photo slideshow hero, scroll-driven motion and 3D tilt cards (Motion) and smooth scrolling (Lenis). Checked with ESLint and Prettier and tested with Vitest and Testing Library. Every push to `main` runs lint, format check and tests, builds the site and publishes it to GitHub Pages through `.github/workflows/deploy.yml`; nothing is published if a check fails.
 
-```
-index.html              page title, SEO and social-share tags
-src/main.jsx            app entry
-src/App.jsx             puts the sections in order
-src/components/         one file per section (Header, Hero, Services, Projects, Contact …)
-src/hooks/useReveal.js  fade-in on scroll
-src/styles/site.css     main design
-src/styles/motion.css   animations
-public/img/             all photos and logos (served as /img/…)
-public/_headers         Cloudflare caching and security headers
-```
+Live: https://vignesh131297.github.io/rsp-enterprises-website/
 
-**To edit text:** open the section file in `src/components/` and change the words between the tags.
-**To change a photo:** replace the file in `public/img/` and keep the same name.
-**To change the WhatsApp number used by the form:** edit `WHATSAPP` at the top of `src/components/Contact.jsx`.
+Earlier versions are kept as git tags: `static-v1` (plain HTML) and `multipage-v2` (the 5-page React site).
 
-## Run on your computer (optional)
-
-You need Node.js 20 or newer (https://nodejs.org).
+## Run it locally
 
 ```bash
 npm install
-npm run dev        # opens http://localhost:5173
-npm run build      # makes the production site in /dist
+npm run dev           # local dev server with hot reload
+npm test              # run the tests
+npm run lint          # ESLint
+npm run format        # format all files with Prettier
+npm run build         # production build into dist/
 ```
 
----
+## Page sections (top to bottom)
 
-## Deploy to Cloudflare Pages
+Hero (full-screen site photo slideshow) → On-site photo reel → About & numbers → Services → How we work (sideways scroll) → Fleet → Why RSP & business focus → Projects → Clients → Team & safety → Contact form → Footer.
 
-### 1. Put the code on GitHub
-1. Unzip this folder.
-2. In your repo `rspenterprises2013-rgb/rspenterprises-portal`, upload **all files and folders** so that
-   `package.json` sits at the top level of the repo. Do not upload `node_modules` or `dist`.
-   (Easiest: on GitHub, choose **Add file → Upload files** and drag in the contents of the unzipped folder.)
-3. You can delete the old `.mhtml` file. It is no longer needed.
+## Project layout
 
-### 2. Create the Pages project
-1. Go to **dash.cloudflare.com → Workers & Pages → Create → Pages → Connect to Git**.
-2. Pick the repo **rspenterprises-portal**, then **Begin setup**.
-3. Use these build settings:
+| Path                    | What it is                                                                                     |
+| ----------------------- | ---------------------------------------------------------------------------------------------- |
+| `src/App.jsx`           | Puts the sections in order and turns on smooth scrolling                                       |
+| `src/sections/`         | One file per page section                                                                      |
+| `src/components/`       | Header, enquiry form, machine line drawings and motion helpers (`Motion.jsx`)                  |
+| `src/data/`             | All the words and numbers: `company.js`, `projects.js`, `fleet.js`, `clients.js`, `contact.js` |
+| `src/styles/global.css` | All styles (colours from the logo: black and gold)                                             |
+| `public/img/photos/`    | Real site photos, each in 960 / 1600 / 2400 px, WebP and JPEG                                  |
+| `public/img/`           | Also `brand/`, `clients/`, `projects/`, `site/`                                                |
 
-| Setting | Value |
-|---|---|
-| Production branch | `main` |
-| Framework preset | **Vite** (or **React (Vite)**) |
-| Build command | `npm run build` |
-| Build output directory | `dist` |
-| Root directory | *(leave empty)* |
-| Environment variable (optional) | `NODE_VERSION` = `22` |
+## Common updates
 
-4. Click **Save and Deploy**. After about a minute the site is live at `https://rspenterprises-portal.pages.dev`.
+- **Text from the company profile** (services, strengths, focus, team, safety): `src/data/company.js`.
+- **Fleet availability:** edit `AVAILABLE_THIS_WEEK` and `UPDATED_ON` in `src/data/fleet.js`. Use `null` to show "Ask for this week".
+- **Projects:** edit `PROJECTS` in `src/data/projects.js`. Leave `img` empty if there's no photo; the project is then listed without one.
+- **Photos:** only use photos where everyone on site wears a helmet and hi-vis, and crop off any GPS / date stamps.
+- **Client logos:** add the logo to `public/img/clients/` and a line to `src/data/clients.js`.
+- **Phone numbers and emails:** `src/data/contact.js`.
 
-From now on, every commit to `main` rebuilds and publishes the site automatically.
+## Hosting on Cloudflare Pages
 
-### 3. Connect rspenterprises.net (domain at GoDaddy)
-1. **Add the domain to Cloudflare.** In the dashboard, click **Add a domain**, enter `rspenterprises.net`, and choose the **Free** plan.
-   Keep any existing **MX / TXT** records, or company email will stop working.
-2. Copy the **two nameservers** Cloudflare shows, for example `xxx.ns.cloudflare.com`.
-3. **In GoDaddy:** go to **My Products → Domains → rspenterprises.net → DNS → Nameservers → Change**,
-   choose **"I'll use my own nameservers"**, paste both Cloudflare nameservers, and save.
-   If **DNSSEC** is on in GoDaddy, turn it off first.
-4. Wait for Cloudflare to email you that the domain is **Active**. This usually takes minutes, and at most 24–48 hours.
-5. **Link the domain to the site.** Go to **Workers & Pages → rspenterprises-portal → Custom domains → Set up a custom domain**,
-   add `rspenterprises.net`, then repeat for `www.rspenterprises.net`. Cloudflare creates the DNS records and HTTPS certificate for you.
-6. (Optional) To send `www` to the main address, go to **Rules → Redirect Rules** and create a rule that redirects
-   `www.rspenterprises.net/*` to `https://rspenterprises.net/${1}` (301).
+Build for the root of a domain with `BASE_PATH=/ npm run build`, then upload the `dist/` folder in Cloudflare Pages (Create project → Direct Upload). `public/_headers` sets long caching for the built files and images.
 
-## Enquiry form
+## Hosting somewhere else
 
-The site has no server, so **Send enquiry** opens WhatsApp (+91 99010 39765) with the customer's details already typed in.
-The customer only has to press send. To receive enquiries by email instead, you can later connect a form service
-such as Formspree or Web3Forms in `src/components/Contact.jsx`.
+The site is built for the GitHub Pages sub-path `/rsp-enterprises-website/`. To host it at the root of a domain (for example www.rspenterprises.net), build with `BASE_PATH=/ npm run build` and upload the `dist/` folder. The host should serve `index.html` for unknown paths (single-page app); `dist/404.html` already does this on GitHub Pages.
+
+## Enquiries: email and WhatsApp
+
+The quote form emails each enquiry to pm@rspenterprises.net automatically (through EmailJS, no server needed) and gives the visitor a one-tap WhatsApp button with the same text. Setup steps and the template are in [`email-templates/README.md`](email-templates/README.md). Until the three `EMAILJS_*` repository variables are set, the form offers WhatsApp only.
+
+## Contact used on the site
+
+R. Saravanaperumal · +91 99010 39765 · +91 95245 80969 · pm@rspenterprises.net · rspenterprises2013@gmail.com
+No. 17, Diya Bhavan, 4th Main, Annapoorneshwari Layout, Near Mother Theresa School, Varanasi, Bangalore – 560036 · GSTIN 29BWOPS8261A2Z1
