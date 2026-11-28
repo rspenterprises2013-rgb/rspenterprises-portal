@@ -1,0 +1,55 @@
+/* Motion added for the React version (the original animation code was not in the saved page). */
+
+/* Scroll reveal — only hides content once JavaScript has started, so nothing is lost without it */
+.js-motion [data-reveal] {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.9s var(--ease-out, cubic-bezier(.2,.7,.2,1)), transform 0.9s var(--ease-out, cubic-bezier(.2,.7,.2,1));
+}
+.js-motion [data-reveal].is-in { opacity: 1; transform: none; }
+
+.js-motion .rise-text .rise-text__word {
+  transform: translateY(105%);
+  transition: transform 0.9s var(--ease-out, cubic-bezier(.2,.7,.2,1));
+}
+.js-motion .rise-text.is-in .rise-text__word { transform: none; }
+
+/* Hero slideshow: each new photo wipes in over the previous one */
+.hero__slide { clip-path: inset(0 0 0 100%); transition: clip-path 1.4s var(--ease-out, cubic-bezier(.2,.7,.2,1)); z-index: 0; }
+.hero__slide.is-prev { clip-path: inset(0); z-index: 1; transition: none; }
+.hero__slide.is-current { clip-path: inset(0); z-index: 2; }
+
+/* Services photo panel */
+.service-row { cursor: pointer; }
+.service-media__layer--in { animation: media-in 0.7s var(--ease-out, cubic-bezier(.2,.7,.2,1)) both; }
+@keyframes media-in {
+  from { clip-path: inset(0 0 100% 0); transform: scale(1.04); }
+  to { clip-path: inset(0); transform: none; }
+}
+
+.reel__photo img { will-change: transform; }
+
+.form-status:empty { display: none; }
+.form-status { color: var(--gold); font-weight: 600; }
+
+html { scroll-behavior: smooth; }
+[id] { scroll-margin-top: 84px; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .js-motion [data-reveal], .js-motion .rise-text .rise-text__word { opacity: 1; transform: none; transition: none; }
+  .hero__slide { transition: none; }
+  .service-media__layer--in { animation: none; }
+}
+
+/* keep the slideshow's stacking inside the photo layer so the dark shade stays on top */
+.hero__photos { isolation: isolate; z-index: 0; }
+.hero__shade, .hero__grain { z-index: 1; }
+
+/* hero headline rises in line by line on load */
+.js-motion .hero__line > span { animation: line-up 1.1s var(--ease-out, cubic-bezier(.2,.7,.2,1)) both; }
+.js-motion .hero__line:nth-child(2) > span { animation-delay: .08s; }
+.js-motion .hero__line:nth-child(3) > span { animation-delay: .16s; }
+.js-motion .hero__line:nth-child(4) > span { animation-delay: .24s; }
+@keyframes line-up { from { transform: translateY(105%); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .js-motion .hero__line > span { animation: none; } }
